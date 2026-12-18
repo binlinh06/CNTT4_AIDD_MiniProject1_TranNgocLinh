@@ -7,6 +7,7 @@
 - Thử mượn sách rồi xem lại danh sách: `node scripts/try.js borrow S03 BD05 + books`
 - Thử trả sách: `node scripts/try.js return PM004`
 - Thử xem các phiếu quá hạn: `node scripts/try.js overdue`
+- Thử tìm sách theo từ khóa không dấu: `node scripts/try.js search mang`
 
 ## Cấu trúc thư mục
 - `src/app.js`: điểm vào chương trình dòng lệnh (`node src/app.js <lệnh> [tham số]`), xuất `{ run, USAGE }`.

@@ -9,6 +9,7 @@ const {
   isOverdueLoan,
   hasOverdueLoan,
   countActiveLoans,
+  stripAccents,
 } = require('./helpers');
 
 function cmdBooks() {
@@ -115,9 +116,31 @@ function cmdOverdue() {
   return { code: 0, lines };
 }
 
+function cmdSearch(args) {
+  const rawQuery = (args || []).join(' ').trim();
+  if (!rawQuery) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js search <từ khóa>'] };
+  }
+
+  const query = stripAccents(rawQuery);
+  const books = readData('books');
+  const loans = readData('loans');
+  const matches = books.filter(book =>
+    stripAccents(book.name).includes(query) || stripAccents(book.author).includes(query)
+  );
+
+  if (!matches.length) {
+    return { code: 0, lines: [`Không tìm thấy sách với từ khóa "${rawQuery}"`] };
+  }
+
+  const lines = matches.map(book => formatBookLine(book, loans));
+  return { code: 0, lines };
+}
+
 module.exports = {
   cmdBooks,
   cmdBorrow,
   cmdReturn,
   cmdOverdue,
+  cmdSearch,
 };

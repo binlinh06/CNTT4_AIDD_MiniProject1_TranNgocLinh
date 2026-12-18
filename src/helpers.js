@@ -55,6 +55,16 @@ function countActiveLoans(readerCode, loans) {
   return count;
 }
 
+function stripAccents(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
 module.exports = {
   normalizeCode,
   availableCopies,
@@ -64,4 +74,5 @@ module.exports = {
   isOverdueLoan,
   hasOverdueLoan,
   countActiveLoans,
+  stripAccents,
 };
