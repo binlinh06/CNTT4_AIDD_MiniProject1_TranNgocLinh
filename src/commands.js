@@ -1,6 +1,6 @@
 // Xử lý từng lệnh của ứng dụng thư viện sách.
 const { readData, writeData } = require('./store');
-const { today, addDays, formatDate } = require('./dates');
+const { today, addDays, daysBetween, formatDate } = require('./dates');
 const {
   formatBookLine,
   findByCode,
@@ -68,7 +68,36 @@ function cmdBorrow(args) {
   };
 }
 
+function cmdReturn(args) {
+  const rawCode = String((args && args[0]) || '').trim();
+  if (!rawCode) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js return <mã phiếu>'] };
+  }
+
+  const loans = readData('loans');
+  const loan = findByCode(loans, rawCode);
+  if (!loan) {
+    return { code: 1, errors: [`Không có phiếu ${rawCode}`] };
+  }
+
+  if (loan.return_date !== null) {
+    return { code: 1, errors: [`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`] };
+  }
+
+  const returnDate = today();
+  loan.return_date = returnDate;
+  writeData('loans', loans);
+
+  const lateDays = daysBetween(loan.due_date, returnDate);
+  const lateNote = lateDays > 0 ? ` (trễ ${lateDays} ngày)` : '';
+  return {
+    code: 0,
+    lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${lateNote}`],
+  };
+}
+
 module.exports = {
   cmdBooks,
   cmdBorrow,
+  cmdReturn,
 };
