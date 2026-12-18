@@ -1,7 +1,14 @@
 // Xử lý từng lệnh của ứng dụng thư viện sách.
 const { readData, writeData } = require('./store');
 const { today, addDays, formatDate } = require('./dates');
-const { formatBookLine, findByCode, nextLoanCode } = require('./helpers');
+const {
+  formatBookLine,
+  findByCode,
+  nextLoanCode,
+  availableCopies,
+  hasOverdueLoan,
+  countActiveLoans,
+} = require('./helpers');
 
 function cmdBooks() {
   const books = readData('books');
@@ -32,6 +39,18 @@ function cmdBorrow(args) {
   }
 
   const borrowDate = today();
+  if (hasOverdueLoan(reader.code, loans, borrowDate)) {
+    return { code: 1, errors: [`${reader.code} có sách quá hạn, cần trả trước khi mượn`] };
+  }
+
+  if (countActiveLoans(reader.code, loans) >= 3) {
+    return { code: 1, errors: [`${reader.code} đang mượn 3 cuốn, không mượn thêm được`] };
+  }
+
+  if (availableCopies(book, loans) <= 0) {
+    return { code: 1, errors: [`Sách ${book.code} đã hết bản`] };
+  }
+
   const dueDate = addDays(borrowDate, 14);
   const newLoan = {
     code: nextLoanCode(loans),

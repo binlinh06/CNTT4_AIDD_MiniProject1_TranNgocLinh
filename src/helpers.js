@@ -1,4 +1,6 @@
 // Các hàm tiện ích chuẩn hóa mã, tính số bản còn và định dạng dòng sách.
+const { daysBetween } = require('./dates');
+
 function normalizeCode(raw) {
   return String(raw || '').trim().toUpperCase();
 }
@@ -35,10 +37,31 @@ function nextLoanCode(loans) {
   return 'PM' + String(maxNum + 1).padStart(3, '0');
 }
 
+function isOverdueLoan(loan, currentDate) {
+  return loan.return_date === null && daysBetween(loan.due_date, currentDate) > 0;
+}
+
+function hasOverdueLoan(readerCode, loans, currentDate) {
+  return loans.some(loan => loan.reader === readerCode && isOverdueLoan(loan, currentDate));
+}
+
+function countActiveLoans(readerCode, loans) {
+  let count = 0;
+  for (const loan of loans) {
+    if (loan.reader === readerCode && loan.return_date === null) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 module.exports = {
   normalizeCode,
   availableCopies,
   formatBookLine,
   findByCode,
   nextLoanCode,
+  isOverdueLoan,
+  hasOverdueLoan,
+  countActiveLoans,
 };
